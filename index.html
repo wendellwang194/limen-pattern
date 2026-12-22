@@ -6,18 +6,18 @@
 
 @media(min-width:761px){.work{position:sticky;top:0;height:100dvh;max-height:calc(100dvh - 76px);align-self:flex-start}#stage{min-height:0}}
 #fills .row{margin-top:9px}#fills label{font-size:13px}.paint #art polygon{pointer-events:all;cursor:crosshair}.paint #art polygon:hover{stroke:#ed9547;stroke-width:.26;fill-opacity:.75}#mode{max-width:108px}.paint #art svg{overflow:hidden}#fills input[type=color]{width:26px;height:26px}#fills .hex{height:31px}#fills button{height:31px}#fills button:disabled{opacity:.5;cursor:default}
-</style>
+input:disabled{opacity:.4;cursor:default}</style>
 <header><div class="row"><svg width="37" height="40" viewBox="-9 -2 21 23"><path d="M0 0L-2.25 18 -7 16 3.5 12 M2.75 18L5 0 9.75 2 -.75 6" stroke="currentColor" stroke-width="1.45" fill="none" stroke-linejoin="bevel"/></svg><strong>Limen</strong><small>PATTERN STUDIO</small></div><button id="reset">↺　恢复默认</button></header>
 <main><div class="work"><div class="tools"><label><input type="checkbox" id="grid">构建网格</label><div class="row"><button id="minus" aria-label="缩小">−</button><output id="zoom">100%</output><button id="plus" aria-label="放大">+</button><button id="fit" style="font-size:13px">适应画布</button></div></div><div id="stage"><div id="art"></div></div><footer><span id="total"></span><span id="size"></span></footer></div>
 <aside><section><h2><small>01</small>排列数量</h2><div class="pair" id="counts"></div><div class="row"><button data-p="1,1">单元</button><button data-p="10,7">10 × 7</button><button data-p="24,16">24 × 16</button></div></section>
-<section><h2><small>02</small>线条与尺寸</h2><div class="row"><label for="weight">描边宽度</label><div><input type="number" id="weight" min=".05" max="1.5" step=".05" value=".75"> mm</div></div><input type="range" aria-label="线宽" id="slide" min=".05" max="1.5" step=".05" value=".75"><div class="row"><label for="scale">整体缩放</label><div><input type="number" id="scale" value="100" min="5" max="500"> %　</div></div></section>
+<section><h2><small>02</small>线条与尺寸</h2><div class="row"><label><input type="checkbox" id="noStroke">无描边，仅填色</label></div><div class="row"><label for="weight">描边宽度</label><div><input type="number" id="weight" min=".05" max="1.5" step=".05" value=".75"> mm</div></div><input type="range" aria-label="线宽" id="slide" min=".05" max="1.5" step=".05" value=".75"><div class="row"><label for="scale">整体缩放</label><div><input type="number" id="scale" value="100" min="5" max="500"> %　</div></div></section>
 <section><h2><small>03</small>配色</h2><div class="pair" id="colors"></div><div id="pal"></div><div class="row" style="margin-top:15px"><label><input type="checkbox" id="trans">透明背景</label><button id="swaps" aria-label="互换颜色" title="互换颜色">⇄</button></div></section>
 <section id="fills"><h2><small>04</small>区域填色</h2><div id="types"></div>
 <div class="row"><select id="mode" aria-label="填色模式"><option value="pan">拖动画布</option><option value="paint">单格上色</option><option value="erase">单格擦除</option></select><div class="colors"><input type="color" id="brush" aria-label="画笔颜色" value="#cf6449"><input class="hex" id="brushHex" aria-label="画笔色值" maxlength="7" value="#cf6449"></div></div>
-<p>勾选整类填色，或切到单格上色后点击色块。单格擦除会露出底色。</p>
+<p>未配色时开启无描边会自动填满五类区域。勾选整类填色，或切到单格上色后点击色块。单格擦除会露出底色。</p>
 <div class="row"><button id="undo">撤销点涂</button><button id="clearPaint">清除点涂</button><button id="clearAll">清空填色</button></div></section>
 <div class="row" style="margin-top:22px"><label for="px">PNG 长边</label><select id="px"><option>1024 px</option><option selected>3000 px</option><option>4096 px</option><option>6000 px</option></select></div>
-<div class="pair actions"><button id="svg" class="primary">↓　导出 SVG</button><button id="png">↓　导出 PNG</button></div><p>SVG 保留可编辑描边。构建网格、预览缩放与拖动不影响导出。整体缩放会同步缩放描边。</p><p role="status" id="tip"></p></aside></main>
+<div class="pair actions"><button id="svg" class="primary">↓　导出 SVG</button><button id="png">↓　导出 PNG</button></div><p>SVG 按区域分组，无描边时只导出填色和所选背景。构建网格、预览缩放与拖动不影响导出。整体缩放会同步缩放描边。</p><p role="status" id="tip"></p></aside></main>
 <script>
 const $=id=>document.getElementById(id)
 for(const [id,name,val] of [['cols','列数',10],['rows','行数',7]])$('counts').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+name+'</label><div class="step"><button aria-label="减少'+name+'">−</button><input id="'+id+'" type="number" min="1" max="100" value="'+val+'"><button aria-label="增加'+name+'">+</button></div></div>')
@@ -43,9 +43,9 @@ function geometry(n,m){
  }
  return paths.join('')
 }
-const types=['tri','core','across','down']
+const types=['triTop','triBottom','core','across','down']
 types.forEach((k,i)=>{
- const label=['三角形','单元中心','列间四边形','行间四边形'][i],v=['#bf9759','#547866','#863f33','#425774'][i]
+ const label=['上三角形 ▷','下三角形 ◁','单元中心','列间四边形','行间四边形'][i],v=['#bf9759','#cd795d','#547866','#863f33','#425774'][i]
  $('types').insertAdjacentHTML('beforeend','<div class="row"><label><input id="'+k+'On" type="checkbox">'+label+'</label><div class="colors"><input aria-label="'+label+'颜色" type="color" id="'+k+'" value="'+v+'"><input aria-label="'+label+'色值" id="'+k+'Hex" class="hex" maxlength="7" value="'+v+'"></div></div>')
 })
 const painted=new Map(),undoStack=[]
@@ -62,10 +62,10 @@ function regions(n,m,preview){
    layers[t].push('<polygon '+(editing?'data-cell="'+id+'" ':'')+'fill="'+fill+'" points="'+pts.map(([a,b])=>[x+a,y+b]).join(' ')+'"/>')
   }
   polygon(0,'top',[[5,0],[9.75,2],[4.5,4]])
-  polygon(0,'bottom',[[-7,16],[-1.75,14],[-2.25,18]])
-  polygon(1,'center',[[-.75,6],[4.5,4],[3.5,12],[-1.75,14]])
-  if(i<n-1)polygon(2,'right',[[4.5,4],[9.75,2],[8,16],[2.75,18]])
-  if(j<m-1)polygon(3,'lower',[[-1.75,14],[3.5,12],[2.25,22],[-3,24]])
+  polygon(1,'bottom',[[-7,16],[-1.75,14],[-2.25,18]])
+  polygon(2,'center',[[-.75,6],[4.5,4],[3.5,12],[-1.75,14]])
+  if(i<n-1)polygon(3,'right',[[4.5,4],[9.75,2],[8,16],[2.75,18]])
+  if(j<m-1)polygon(4,'lower',[[-1.75,14],[3.5,12],[2.25,22],[-3,24]])
  }
  return layers.map((a,t)=>a.length?'<g id="Fill_'+types[t]+'">'+a.join('')+'</g>':'').join('')
 }
@@ -90,7 +90,7 @@ function build(preview=false){
  grid='<path d="'+d+'" stroke="#df8965" stroke-opacity=".7" stroke-width=".09" fill="none"/>'
  }
  const width=+(W*s).toFixed(4),height=+(H*s).toFixed(4)
- const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+height+'mm" viewBox="'+[x,y,W,H].join(' ')+'">'+(!preview&&!$('trans').checked?'<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="'+$('bg').value+'"/>':'')+regions(n,m,preview)+grid+'<g id="Lines" stroke="'+$('ink').value+'" fill="none" stroke-linecap="butt" stroke-width="'+w+'">'+body+'</g></svg>'
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+height+'mm" viewBox="'+[x,y,W,H].join(' ')+'">'+(!preview&&!$('trans').checked?'<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="'+$('bg').value+'"/>':'')+regions(n,m,preview)+grid+($('noStroke').checked?'':'<g id="Lines" stroke="'+$('ink').value+'" fill="none" stroke-linecap="butt" stroke-width="'+w+'">'+body+'</g>')+'</svg>'
  return {svg,width,height,id,n,m}
 }
 function render(){
@@ -98,7 +98,9 @@ function render(){
  $('art').innerHTML=svg;$('stage').className=$('trans').checked?'check':'';$('stage').style.backgroundColor=$('trans').checked?'':$('bg').value
  $('total').textContent=n+' 列 × '+m+' 行　/　'+n*m+' 单元'
  $('size').textContent=width+' × '+height+' mm'
- $('tip').textContent=!$('trans').checked&&$('ink').value===$('bg').value?'线条和背景同色，请调整配色。':num('weight')>=1.35?'当前描边较粗，三角留白会缩小。':''
+ const off=$('noStroke').checked
+ for(const id of ['weight','slide'])$(id).disabled=off
+ $('tip').textContent=off?(svg.includes('<polygon')?'':'请在「区域填色」中选择要显示的色块。'):!$('trans').checked&&$('ink').value===$('bg').value?'线条和背景同色，请调整配色。':num('weight')>=1.35?'当前描边较粗，三角留白会缩小。':''
  $('stage').classList.toggle('paint',$('mode').value!=='pan')
  $('undo').disabled=!undoStack.length;$('clearPaint').disabled=!painted.size
  for(let k of ['bg','ink','brush',...types])if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=$(k).value
@@ -118,6 +120,9 @@ $('stage').onpointermove=e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];
 $('stage').onlostpointercapture=()=>drag=null
 for(let el of document.querySelectorAll('input')){
  el.oninput=()=>{
+ if(el.id==='noStroke'&&el.checked&&!types.some(k=>$(k+'On').checked)&&!painted.size){
+  types.forEach(k=>$(k+'On').checked=true)
+ }
  const field=el.id.replace(/Hex$/,'')
  if(types.includes(field)&&(el.type==='color'||/^#?[a-f0-9]{6}$/i.test(el.value)))$(field+'On').checked=true
  if(field==='brush'&&(el.type==='color'||/^#?[a-f0-9]{6}$/i.test(el.value)))$('mode').value='paint'
