@@ -1,0 +1,149 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limen — 纹样生成器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#193b32;background:#f7f6ef;font:14px Arial,"PingFang SC",sans-serif;--edge:#d9dbcf;accent-color:#214a3d}header,.row,footer,.tools,.pair,section,main{display:flex;align-items:center;justify-content:space-between;gap:12px}header{height:76px;padding:0 3%;border-bottom:1px solid var(--edge)}strong{font:36px Georgia;letter-spacing:-2px}small,output,footer,select,input{font:12px ui-monospace,monospace;letter-spacing:.03em}header small{letter-spacing:.15em;border-left:1px solid #bfc6bd;padding-left:18px;margin-left:8px}main{align-items:stretch;gap:0;min-height:calc(100dvh - 76px)}aside{width:350px;padding:10px 28px 24px;border-left:1px solid var(--edge)}section{display:block;padding:21px 0;border-bottom:1px solid var(--edge)}h2{font-size:15px;font-weight:600;margin:0 0 18px}h2 small{color:#977147;margin-right:12px}button,input,select{color:inherit;background:transparent;border:1px solid #c8cec3;border-radius:5px;height:36px;padding:0 11px}button,select,input[type=color],input[type=range],label{cursor:pointer}button:hover,select:hover{background:#e2e8dc}button:active{transform:translateY(1px)}button:focus-visible,input:focus-visible{outline:2px solid #bf8254}input[type=number]{width:72px;font-size:14px;text-align:center;padding:0 3px;appearance:textfield}input::-webkit-inner-spin-button{appearance:none}.pair>*{flex:1;min-width:0}.step{display:flex;margin-top:9px;border:1px solid #c8cec3;border-radius:5px}.step>*{border:0;flex:1;min-width:0}.step button{font-size:17px}.row+.row,.pair+.row,.row+.pair{margin-top:14px}input[type=range]{padding:0;width:100%;height:16px;margin:12px 0 0}input[type=color]{width:32px;height:32px;padding:0;border:none}input::-webkit-color-swatch-wrapper{padding:0}input::-webkit-color-swatch{border-radius:50%;border:1px solid #0002}.hex{width:90px;text-transform:uppercase}.colors{display:flex;gap:8px;align-items:center}#swaps{font-size:18px}input[type=checkbox]{height:16px;width:16px;vertical-align:middle;margin:0 5px 2px 0}.work{flex:1;min-width:0;padding:22px 3%;display:flex;flex-direction:column;gap:18px;background:#eeefe8}.tools button{border:none;font-size:17px}.tools output{cursor:pointer}.tools label{font-size:13px}#stage{position:relative;flex:1;min-height:420px;overflow:hidden;box-shadow:0 2px 9px #1027120d;cursor:grab;touch-action:none}#stage:active{cursor:grabbing}#art{position:absolute;inset:5%;pointer-events:none}#art svg{display:block;width:100%;height:100%}footer{color:#55685e;flex-wrap:wrap}.primary{background:#193b32;color:white;border:none}.primary:hover{background:#315849}.actions button{height:46px;font-weight:600}.actions{margin-top:18px}p{font-size:12px;line-height:1.7;color:#64776e;margin-bottom:0}#tip{color:#9c4329}.check{background:repeating-conic-gradient(#dfdfd9 0 25%,#fff 0 50%) 0/20px 20px}#pal button{height:24px;width:24px;border-radius:50%;padding:0;border:1px solid #0002}#pal{display:flex;gap:11px;margin-top:15px}
+@media(max-width:760px){header{height:60px;padding:0 16px}header small{display:none}strong{font-size:29px}main{display:block}.work{position:sticky;top:0;z-index:1;height:42dvh;min-height:260px;gap:6px;padding:6px 14px 12px}#stage{min-height:0}aside{width:100%;padding:0 20px;border:none}section{padding:16px 0}footer{font-size:10px}.tools{gap:2px}.tools button{padding:0 7px}}
+
+@media(min-width:761px){.work{position:sticky;top:0;height:100dvh;max-height:calc(100dvh - 76px);align-self:flex-start}#stage{min-height:0}}
+#fills .row{margin-top:9px}#fills label{font-size:13px}.paint #art polygon{pointer-events:all;cursor:crosshair}.paint #art polygon:hover{stroke:#ed9547;stroke-width:.26;fill-opacity:.75}#mode{max-width:108px}.paint #art svg{overflow:hidden}#fills input[type=color]{width:26px;height:26px}#fills .hex{height:31px}#fills button{height:31px}#fills button:disabled{opacity:.5;cursor:default}
+</style>
+<header><div class="row"><svg width="37" height="40" viewBox="-9 -2 21 23"><path d="M0 0L-2.25 18 -7 16 3.5 12 M2.75 18L5 0 9.75 2 -.75 6" stroke="currentColor" stroke-width="1.45" fill="none" stroke-linejoin="bevel"/></svg><strong>Limen</strong><small>PATTERN STUDIO</small></div><button id="reset">↺　恢复默认</button></header>
+<main><div class="work"><div class="tools"><label><input type="checkbox" id="grid">构建网格</label><div class="row"><button id="minus" aria-label="缩小">−</button><output id="zoom">100%</output><button id="plus" aria-label="放大">+</button><button id="fit" style="font-size:13px">适应画布</button></div></div><div id="stage"><div id="art"></div></div><footer><span id="total"></span><span id="size"></span></footer></div>
+<aside><section><h2><small>01</small>排列数量</h2><div class="pair" id="counts"></div><div class="row"><button data-p="1,1">单元</button><button data-p="10,7">10 × 7</button><button data-p="24,16">24 × 16</button></div></section>
+<section><h2><small>02</small>线条与尺寸</h2><div class="row"><label for="weight">描边宽度</label><div><input type="number" id="weight" min=".05" max="1.5" step=".05" value=".75"> mm</div></div><input type="range" aria-label="线宽" id="slide" min=".05" max="1.5" step=".05" value=".75"><div class="row"><label for="scale">整体缩放</label><div><input type="number" id="scale" value="100" min="5" max="500"> %　</div></div></section>
+<section><h2><small>03</small>配色</h2><div class="pair" id="colors"></div><div id="pal"></div><div class="row" style="margin-top:15px"><label><input type="checkbox" id="trans">透明背景</label><button id="swaps" aria-label="互换颜色" title="互换颜色">⇄</button></div></section>
+<section id="fills"><h2><small>04</small>区域填色</h2><div id="types"></div>
+<div class="row"><select id="mode" aria-label="填色模式"><option value="pan">拖动画布</option><option value="paint">单格上色</option><option value="erase">单格擦除</option></select><div class="colors"><input type="color" id="brush" aria-label="画笔颜色" value="#cf6449"><input class="hex" id="brushHex" aria-label="画笔色值" maxlength="7" value="#cf6449"></div></div>
+<p>勾选整类填色，或切到单格上色后点击色块。单格擦除会露出底色。</p>
+<div class="row"><button id="undo">撤销点涂</button><button id="clearPaint">清除点涂</button><button id="clearAll">清空填色</button></div></section>
+<div class="row" style="margin-top:22px"><label for="px">PNG 长边</label><select id="px"><option>1024 px</option><option selected>3000 px</option><option>4096 px</option><option>6000 px</option></select></div>
+<div class="pair actions"><button id="svg" class="primary">↓　导出 SVG</button><button id="png">↓　导出 PNG</button></div><p>SVG 保留可编辑描边。构建网格、预览缩放与拖动不影响导出。整体缩放会同步缩放描边。</p><p role="status" id="tip"></p></aside></main>
+<script>
+const $=id=>document.getElementById(id)
+for(const [id,name,val] of [['cols','列数',10],['rows','行数',7]])$('counts').insertAdjacentHTML('beforeend','<div><label for="'+id+'">'+name+'</label><div class="step"><button aria-label="减少'+name+'">−</button><input id="'+id+'" type="number" min="1" max="100" value="'+val+'"><button aria-label="增加'+name+'">+</button></div></div>')
+for(const [id,name,val] of [['ink','线条','#f5efd8'],['bg','背景','#183d32']])$('colors').insertAdjacentHTML('beforeend','<div>'+name+'<div class="colors" style="margin-top:9px"><input aria-label="'+name+'颜色" type="color" id="'+id+'" value="'+val+'"><input class="hex" maxlength="7" aria-label="'+name+'色值" id="'+id+'Hex" value="'+val+'"></div></div>')
+function geometry(n,m){
+ let paths=[]
+ function line(points,join='bevel'){paths.push('<path stroke-linejoin="'+join+'" d="M'+points.join(' L')+'"/>')}
+ for(let j=0;j<m;j++){
+ paths.push('<g id="Row_'+(j+1)+'">')
+ for(let i=0;i<n;i++){
+ const x=9.75*i-2.25*j,y=2*i+18*j
+ const [A,B,C,D,E,F,G,H,Z]=[[0,0],[5,0],[9.75,2],[-.75,6],[-2.25,18],[-7,16],[3.5,12],[2.75,18],[7.5,20]].map(([u,v])=>[x+u,y+v])
+ if(i<n-1)line([D,C])
+ if(i>0)line([F,G])
+ if(!i)line([A,E,F,G])
+ if(i===n-1)line([H,B,C,D])
+ else if(m===1)line([H,B,C,Z,H],'miter')
+ else if(!j)line([H,B,C,Z],'miter')
+ else if(j===m-1){line([C,Z,H,B],'miter');line([B,C])}
+ else{line([H,B]);line([B,C]);line([C,Z])}
+ }
+ paths.push('</g>')
+ }
+ return paths.join('')
+}
+const types=['tri','core','across','down']
+types.forEach((k,i)=>{
+ const label=['三角形','单元中心','列间四边形','行间四边形'][i],v=['#bf9759','#547866','#863f33','#425774'][i]
+ $('types').insertAdjacentHTML('beforeend','<div class="row"><label><input id="'+k+'On" type="checkbox">'+label+'</label><div class="colors"><input aria-label="'+label+'颜色" type="color" id="'+k+'" value="'+v+'"><input aria-label="'+label+'色值" id="'+k+'Hex" class="hex" maxlength="7" value="'+v+'"></div></div>')
+})
+const painted=new Map(),undoStack=[]
+function regions(n,m,preview){
+ const editing=preview&&$('mode').value!=='pan'
+ const colors=types.map(t=>$(t+'On').checked?$(t).value:'none')
+ if(!editing&&!painted.size&&colors.every(v=>v==='none'))return ''
+ const layers=types.map(()=>[])
+ for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+  const x=9.75*i-2.25*j,y=2*i+18*j
+  function polygon(t,k,pts){
+   const id=i+'_'+j+'_'+k,fill=painted.get(id)??colors[t]
+   if(!editing&&fill==='none')return
+   layers[t].push('<polygon '+(editing?'data-cell="'+id+'" ':'')+'fill="'+fill+'" points="'+pts.map(([a,b])=>[x+a,y+b]).join(' ')+'"/>')
+  }
+  polygon(0,'top',[[5,0],[9.75,2],[4.5,4]])
+  polygon(0,'bottom',[[-7,16],[-1.75,14],[-2.25,18]])
+  polygon(1,'center',[[-.75,6],[4.5,4],[3.5,12],[-1.75,14]])
+  if(i<n-1)polygon(2,'right',[[4.5,4],[9.75,2],[8,16],[2.75,18]])
+  if(j<m-1)polygon(3,'lower',[[-1.75,14],[3.5,12],[2.25,22],[-3,24]])
+ }
+ return layers.map((a,t)=>a.length?'<g id="Fill_'+types[t]+'">'+a.join('')+'</g>':'').join('')
+}
+function clearCells(){painted.clear();undoStack.length=0}
+$('clearPaint').onclick=()=>{clearCells();render()}
+$('clearAll').onclick=()=>{clearCells();types.forEach(t=>$(t+'On').checked=false);$('mode').value='pan';render()}
+$('undo').onclick=()=>{if(!undoStack.length)return;const [id,v]=undoStack.pop();if(v===undefined)painted.delete(id);else painted.set(id,v);render()}
+$('mode').onchange=render
+let cache='',body='',z=1,dx=0,dy=0,drag
+function num(id){const el=$(id);return Math.min(+el.max,Math.max(+el.min,Math.round((el.valueAsNumber||+el.defaultValue)/(+el.step||1))*(+el.step||1)))}
+function build(preview=false){
+ const n=num('cols'),m=num('rows'),s=num('scale')/100,w=+num('weight').toFixed(2),pad=w+1
+ const x=-7-2.25*(m-1)-pad,y=-pad,W=9.75*n-x+pad,H=18*m+2*(n-1)+2*pad
+ let id=n+'x'+m,grid=''
+ if(cache!==id){body=geometry(n,m);cache=id}
+ if(preview&&$('grid').checked){
+ let d='',l=2*Math.ceil(W+H)
+ for(const [a,b] of [[-.25,2],[4.75,2],[5.25,-2]]){
+ const [u,v]=a<0?[4.75,2]:[-.25,2]
+ for(let i=-l;i<=l;i++)d+='M'+[i*u-l*a,i*v-l*b]+'L'+[i*u+l*a,i*v+l*b]
+ }
+ grid='<path d="'+d+'" stroke="#df8965" stroke-opacity=".7" stroke-width=".09" fill="none"/>'
+ }
+ const width=+(W*s).toFixed(4),height=+(H*s).toFixed(4)
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+width+'mm" height="'+height+'mm" viewBox="'+[x,y,W,H].join(' ')+'">'+(!preview&&!$('trans').checked?'<rect x="'+x+'" y="'+y+'" width="'+W+'" height="'+H+'" fill="'+$('bg').value+'"/>':'')+regions(n,m,preview)+grid+'<g id="Lines" stroke="'+$('ink').value+'" fill="none" stroke-linecap="butt" stroke-width="'+w+'">'+body+'</g></svg>'
+ return {svg,width,height,id,n,m}
+}
+function render(){
+ let {svg,width,height,n,m}=build(true)
+ $('art').innerHTML=svg;$('stage').className=$('trans').checked?'check':'';$('stage').style.backgroundColor=$('trans').checked?'':$('bg').value
+ $('total').textContent=n+' 列 × '+m+' 行　/　'+n*m+' 单元'
+ $('size').textContent=width+' × '+height+' mm'
+ $('tip').textContent=!$('trans').checked&&$('ink').value===$('bg').value?'线条和背景同色，请调整配色。':num('weight')>=1.35?'当前描边较粗，三角留白会缩小。':''
+ $('stage').classList.toggle('paint',$('mode').value!=='pan')
+ $('undo').disabled=!undoStack.length;$('clearPaint').disabled=!painted.size
+ for(let k of ['bg','ink','brush',...types])if(document.activeElement!==$(k+'Hex'))$(k+'Hex').value=$(k).value
+}
+function view(v){z=Math.min(12,Math.max(.25,v));$('zoom').textContent=Math.round(z*100)+'%';$('art').style.transform='translate('+dx+'px,'+dy+'px) scale('+z+')'}
+function fit(){dx=dy=0;view(1)}
+$('plus').onclick=()=>view(z*1.25);$('minus').onclick=()=>view(z/1.25);$('zoom').onclick=$('fit').onclick=fit
+$('stage').onpointerdown=e=>{
+ const id=e.target.dataset.cell
+ if(id&&$('mode').value!=='pan'){
+  const value=$('mode').value==='erase'?'none':$('brush').value
+  if(painted.get(id)!==value){undoStack.push([id,painted.get(id)]);painted.set(id,value);render()}
+  return
+ }
+ drag=[e.clientX-dx,e.clientY-dy];$('stage').setPointerCapture(e.pointerId)}
+$('stage').onpointermove=e=>{if(drag){dx=e.clientX-drag[0];dy=e.clientY-drag[1];view(z)}}
+$('stage').onlostpointercapture=()=>drag=null
+for(let el of document.querySelectorAll('input')){
+ el.oninput=()=>{
+ const field=el.id.replace(/Hex$/,'')
+ if(types.includes(field)&&(el.type==='color'||/^#?[a-f0-9]{6}$/i.test(el.value)))$(field+'On').checked=true
+ if(field==='brush'&&(el.type==='color'||/^#?[a-f0-9]{6}$/i.test(el.value)))$('mode').value='paint'
+ if(el.type==='number'&&(!el.value||+el.value<+el.min))return
+ if(el.id==='slide')$('weight').value=el.value
+ if(el.id==='weight')$('slide').value=el.value
+ if(el.className==='hex'){if(!/^#?[a-f0-9]{6}$/i.test(el.value))return;$(el.id.slice(0,-3)).value='#'+el.value.slice(-6)}
+ render()}
+ el.onchange=()=>{if(el.type==='number')el.value=+num(el.id).toFixed(2);if(el.className==='hex')el.value=$(el.id.slice(0,-3)).value;render()}
+}
+for(let b of document.querySelectorAll('.step button'))b.onclick=()=>{let el=b.parentNode.querySelector('input');el.stepUp(b.textContent==='−'?-1:1);el.onchange()}
+for(let b of document.querySelectorAll('[data-p]'))b.onclick=()=>{[$('cols').value,$('rows').value]=b.dataset.p.split(',');fit();render()}
+function color(a,b){$('ink').value=a;$('bg').value=b;render()}
+$('swaps').onclick=()=>color($('bg').value,$('ink').value)
+for(let [a,b] of [['f5efd8','183d32'],['183d32','f5efd8'],['f6e6cc','862d28'],['d3defa','173567'],['cbb888','28251f'],['131313','ffffff']]){
+ let el=document.createElement('button');el.style.background='linear-gradient(125deg,#'+a+' 50%,#'+b+' 50%)';el.title='#'+a+' / #'+b;el.onclick=()=>{ $('trans').checked=false;color('#'+a,'#'+b)};$('pal').append(el)}
+$('reset').onclick=()=>{clearCells();$('mode').value='pan';for(let el of document.querySelectorAll('input'))if(el.type==='checkbox')el.checked=false;else el.value=el.defaultValue;$('px').selectedIndex=1;fit();render()}
+function save(blob,name){if(!blob)throw Error();let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);$('tip').textContent='已生成 '+name}
+async function download(png){
+ const {svg,width,height,id}=build(),name='Limen-'+id
+ if(!png)return save(new Blob([svg],{type:'image/svg+xml'}),name+'.svg')
+ const canvas=document.createElement('canvas'),ratio=parseInt($('px').value)/Math.max(width,height)
+ canvas.width=Math.max(1,Math.round(width*ratio));canvas.height=Math.max(1,Math.round(height*ratio))
+ let img=new Image(),url=URL.createObjectURL(new Blob([svg.replace(/width="[^"]+mm" height="[^"]+mm"/,'width="'+canvas.width+'" height="'+canvas.height+'" preserveAspectRatio="none"')],{type:'image/svg+xml'}))
+ try{$('png').disabled=true;img.src=url;await img.decode();canvas.getContext('2d').drawImage(img,0,0);save(await new Promise(r=>canvas.toBlob(r)),name+'.png')}
+ catch{$('tip').textContent='导出失败，请降低 PNG 长边尺寸后重试。'}finally{URL.revokeObjectURL(url);$('png').disabled=false}
+}
+$('svg').onclick=()=>download(false);$('png').onclick=()=>download(true);render()
+</script></html>
